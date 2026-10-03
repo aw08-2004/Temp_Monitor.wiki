@@ -1,0 +1,1 @@
+FleetHub · GPL-3.0 · The source of truth is the repository's [README](https://github.com/aw08-2004/Temp_Monitor/blob/main/README.md), [ROADMAP](https://github.com/aw08-2004/Temp_Monitor/blob/main/ROADMAP.MD), [VERSIONING](https://github.com/aw08-2004/Temp_Monitor/blob/main/VERSIONING.md) and [SECURITY](https://github.com/aw08-2004/Temp_Monitor/blob/main/SECURITY.MD)
