@@ -16,11 +16,17 @@ See [[Installation]]. Directly:
 
 ```powershell
 agent/install/agent-install.ps1 -EnrollmentSecret <secret> -HubUrl https://your.hub.url
-agent/install/agent-install.ps1 -AgentExe .\dist\TempMonitorAgent.exe -EnrollmentSecret <secret>
+agent/install/agent-install.ps1 -AgentExe .\dist\FleetHubAgent.exe -EnrollmentSecret <secret>
 agent/install/agent-install.ps1 -Uninstall
 ```
 
-The service is registered as **`TempMonitorAgent`**, deliberately unchanged since the rename.
+The service is **`FleetHubAgent`** (since 2026-10-12) and the exe is **`FleetHubAgent.exe`** (since
+2026-10-13; the exe rename is in `main` and not yet in a release, so a release asset may still be
+named `TempMonitorAgent.exe`). A PC installed earlier keeps the old names until `agent-install.ps1`
+runs on it again; **self-update never renames anything**, so the fleet is allowed to stay mixed, and
+anything that names the service or the process must accept both. The current release is **3.44.0**.
+
+A PC can also enrol without the secret, with an onboarding code (see [[Installation]]).
 
 ## Configuration
 
@@ -37,7 +43,7 @@ Read as `FLEETHUB_*`, falling back to the pre-rename `TEMP_MONITOR_*` names:
 
 | Path | Contents |
 |---|---|
-| `C:\Program Files\FleetHub\Agent\` | `TempMonitorAgent.exe` (and `.old` after an update) |
+| `C:\Program Files\FleetHub\Agent\` | `FleetHubAgent.exe` (`TempMonitorAgent.exe` on an older install), and `.old` beside it after an update |
 | `%ProgramData%\FleetHub\Agent\agent.json` | Enrollment identity |
 | `%ProgramData%\FleetHub\Agent\companion.log` | Main log (legacy name, kept on purpose) |
 | `%ProgramData%\FleetHub\Agent\remote-helper.log` | Remote view/control helper log |
@@ -48,12 +54,15 @@ Read as `FLEETHUB_*`, falling back to the pre-rename `TEMP_MONITOR_*` names:
 (e.g. the machine was deleted in the console), the agent discards its identity and enrolls again.
 `{"reason": "revoked"}` keeps it down on purpose. The uninstaller also removes `agent.json`.
 
+When a device is deleted with **Also uninstall the agent** ticked, the next three heartbeats answer
+`decommissioned` and the agent removes its service, install folder and local data (3.44.0+).
+
 ## Self-update
 
 - The agent checks the **signed manifest** (`agent/agent.manifest.json` on `main`) weekly, and right
   away whenever the hub reports a newer version.
 - It verifies the **Ed25519 signature** and the binary's sha256, renames the running exe to
-  `TempMonitorAgent.exe.old`, drops in the new one, and exits with code 17 so the SCM restarts it.
+  `<its own name>.old`, drops in the new one, and exits with code 17 so the SCM restarts it.
 - The `.old` binary is kept until the new build **has reached the hub at least once**, so you can
   rename it back if a release cannot report.
 - Fleet-wide propagation takes about 15 minutes. Beta builds go only to machines on the beta
@@ -75,8 +84,8 @@ From Linux, compile-check with
 ## Releasing
 
 ```powershell
-agent/release.ps1 -Version 3.40.0 -DryRun     # print the plan
-agent/release.ps1 -Version 3.40.0             # bump, publish, GitHub release, sign, upload, commit
+agent/release.ps1 -Version <next> -DryRun     # print the plan; <next> is strictly above the released 3.44.0
+agent/release.ps1 -Version <next>             # bump, publish, GitHub release, sign, upload, commit
 ```
 
 Requires `gh` (authenticated), a working `git push`, and the offline signing key. See
@@ -85,14 +94,14 @@ Requires `gh` (authenticated), a working `git push`, and the offline signing key
 ## Code layout
 
 ```
-src/TempMonitorAgent/
-  Program.cs / Worker.cs   host + loops, executor registration
+src/TempMonitorAgent/     (the folder and namespaces keep the old name on purpose)
+  Program.cs / Worker.cs   host + seven loops, executor registration
   AgentConfig.cs           constants, endpoints, trust roots, version
   Telemetry/               SensorReader (LHM), SystemInfo (WMI), reporters
   Fleet/                   FleetClient, CommandDispatcher, Shell/ (ConPTY), Executors/
-  Backup/                  backup + restore (VSS, chains)
-  Remote/                  remote view/control helper, virtual display
-  Update/                  SelfUpdater, VersionUtil
+  Backup/ Bios/ DiskUsage/ Events/ Files/ Network/ Patch/ Security/ Software/ Watchdog/
+  Remote/                  remote view/control helper, hub relay, recording badge, virtual display
+  Update/                  SelfUpdater, SelfUninstaller, VersionUtil
 ```
 
 Class suffixes matter: `*Executor` handles one command type (its `Type` must match the hub),
@@ -101,6 +110,9 @@ Class suffixes matter: `*Executor` handles one command type (its `Type` must mat
 ## Diagnostics
 
 ```powershell
-TempMonitorAgent.exe --desktop-probe 30
-TempMonitorAgent.exe --remote-capture-test out.h264 10
+FleetHubAgent.exe --desktop-probe 30
+FleetHubAgent.exe --remote-capture-test out.h264 10
+FleetHubAgent.exe --recording-badge-test 30
 ```
+
+(`TempMonitorAgent.exe` on a PC that has not been re-installed since the exe rename.)

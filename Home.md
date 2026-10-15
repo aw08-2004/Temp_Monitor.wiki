@@ -19,12 +19,12 @@ and take remote control.
 | **Android agent** | `agent-android/` | Device-owner agent for managed phones and tablets. |
 | **Desktop client** | `app/` | Flutter client (Windows first) paired to a hub with a device token. |
 | **TURN relay** | `turn/` | coturn relay used by remote view/control across NATs. |
-| **Installer** | `install.ps1` | One menu-driven installer for Agent, Hub and TURN. |
+| **Installer** | `install.ps1` | One menu-driven installer for Agent, Hub and TURN. The hub also ships as a container image (see [[Installation]]). |
 
 ## Start here
 
 - **[[Architecture]]** — how the pieces talk to each other
-- **[[Installation]]** — installing the hub, agents and TURN relay
+- **[[Installation]]** — installing the hub (Windows service or Docker), agents (including onboarding with a code) and the TURN relay
 - **[[Hub Configuration]]** — `.env`, sign-in (OIDC), self-update
 - **[[Permissions and Access]]** — capabilities, permission groups, invites, AD
 - **[[Versioning and Releases]]** — the rules that keep updates flowing
@@ -35,12 +35,12 @@ and take remote control.
 | Area | Page |
 |---|---|
 | Live telemetry, history charts, temperature alerts, audit log | [[Monitoring and Alerts]] |
-| Command queue, interactive terminal, process manager, file explorer | [[Commands and Terminal]] |
+| Command queue, interactive terminal, process manager, file explorer, disk usage | [[Commands and Terminal]] |
 | PDQ-style package deployment, OS + third-party patching, firmware | [[Packages and Patching]] |
 | Encrypted hub and per-PC file backups | [[Backups]] |
-| WebRTC remote view and control | [[Remote Control]] |
+| WebRTC remote view and control, hub-relay fallback, phone touch controls, session recording | [[Remote Control]] |
 | Wake-on-LAN via peer relay | [[Wake-on-LAN]] |
-| Rules engine, scripts library, device groups, watchdogs, AI assistance | [[Rules and Automation]] |
+| Rules engine, scripts library, device groups, watchdogs, the AI assistant | [[Rules and Automation]] |
 | Event logs, network discovery, device reports, security posture, BitLocker | [[Inventory and Security]] |
 | Android provisioning, app policy, screen time, locate, lock/wipe | [[Android Devices]] |
 | Cross-hub sharing, stable/beta channels | [[Sharing and Release Channels]] |

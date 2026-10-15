@@ -8,7 +8,7 @@ Requires the `manage_backups` capability.
 >
 > `BACKUP_MASTER_KEY` in `.env` is the only thing that can decrypt your backups, and it is
 > deliberately **not** stored in the database. The hub generates it once, shows it once, and keeps
-> reminding you on the Backups page until someone confirms it is stored elsewhere. If the server
+> reminding you on **Fleet tasks → Backup** until someone confirms it is stored elsewhere. If the server
 > is lost and the key wasn't saved, **every backup is unreadable**.
 >
 > **Moved or reinstalled the hub?** A hub without its old `.env` generates a new key. Use

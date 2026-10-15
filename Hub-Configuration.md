@@ -21,6 +21,8 @@ Other secrets that belong in `.env` and **never** in hub settings:
 | `REMOTE_TURN_SECRET` | Shared secret with the TURN relay. |
 | `DIRECTORY_BIND_PASSWORD` | Read-only LDAP service account for AD sync. |
 | `HUB_AUTO_UPDATE` | `1` to let the hub install its own updates. |
+| `AI_API_KEY` | The AI provider's key. Write-only in the console. |
+| `HUB_RECORDINGS_DIR` | Where session recordings are kept (default `<install>\data`). |
 
 ## Sign-in (OIDC)
 
@@ -74,16 +76,21 @@ control. `/logout` ends a session immediately.
 | History Metrics | `metrics.report_interval_seconds` (5), `metrics.sensor_interval_seconds` (10), per-metric retention |
 | Computer | primary CPU sensor, GPU temp/load, disk and network preference lists |
 | Data & Retention | `data.retention_days` (30), event, location and usage retention |
-| Alerts | `hub.high_temp_threshold`, `hub.high_temp_avg_window_seconds` (300) |
+| Rules | whether rules may run their actions, and whether they may send commands (**off by default**), per-rule ceilings, history retention |
 | Package Deployment | retry defaults, `deploy.max_upload_mb` (512), scheduler interval |
 | Backups | on/off, destination, interval, generations to keep |
 | Remote Control | STUN/TURN URLs, consent mode, TURN secret status/rotation |
 | Active Directory | `directory.*` (see [[Permissions and Access]]) |
 | Wake-on-LAN | `wake.hub_broadcast`, `wake.auto_wake_targets` |
-| Endpoint Security | signature age, idle lock, allowed local admins, Generative AI watch list |
-| AI | provider, model, API key (off by default) |
+| Endpoint Security | **only accept telemetry from enrolled agents** (off by default), BitLocker escrow, signature age, idle lock, allowed local admins, Generative AI watch list |
+| AI | provider, model, API key, the assistant and its internet access (all off by default) |
+| Fleet / Hub | default agent release channel; this hub's and the client's channel; device-token lifetime |
+| Cross-hub Sharing | on/off (off by default), what to call this hub, peer link lifetime |
 
 Every settings change is written to the audit log.
+
+> There is no temperature setting any more. Heat alerts are ordinary rules (see
+> [[Monitoring and Alerts]]).
 
 ## Hub self-update
 
@@ -103,6 +110,9 @@ button (needs `manage_settings`, audited at security level).
 
 Git-clone hubs update with `git fetch` + `git reset --hard origin/main`, so **local changes on the
 hub box are discarded**.
+
+**None of this applies to a hub in Docker**: the image sets `HUB_UPDATE_MODE=image`, the hub never
+updates itself, and the sidebar says to pull the new image instead of offering a button.
 
 ## Running it by hand
 

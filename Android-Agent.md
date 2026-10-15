@@ -26,6 +26,13 @@ It is split into two projects:
 
 Offline buffer: up to 1000 reports, flushed oldest-first on reconnect.
 
+> **Released 0.2.3 versus `main` (0.3.0, not yet released).** On 0.2.3 and earlier a **locate always
+> fails** (the agent declared the location permissions but never asked for them) and a
+> **`show_message` is answered "not implemented"**. 0.3.0 asks for the permission (a fully managed
+> device grants it silently), shows messages as a notification with up to three buttons, and signs
+> its telemetry. 0.2.1 and 0.2.2 could not enroll at all; a device on either needs a hand install of
+> 0.3.0 or 0.2.3.
+
 ## Install
 
 There is no `curl | bash` for Android.

@@ -6,6 +6,13 @@ It is posting telemetry but has no agent identity, so **every command silently d
 Usual cause: the agent was installed without `AGENT_ENROLLMENT_SECRET`, or with the wrong one.
 Re-run the installer with the correct secret. A **revoked** agent also shows as not enrolled.
 
+## A deleted PC comes back, or its agent is still installed
+
+Delete it with **Also uninstall the agent** ticked (needs `issue_commands`; the agent must be Windows
+3.44.0 or later, since the Linux half is unreleased). Otherwise the agent re-enrolls with the shared
+secret and the PC reappears. If a deleted PC shows as "Online, not enrolled", the hub is older than
+1.147.1.
+
 ## A deleted machine never comes back
 
 Agents re-enroll automatically when the hub answers `401 reason: unknown` (hub 1.112.0+). Older
@@ -29,8 +36,8 @@ agent (the uninstaller removes it).
 
 ## A new release won't start
 
-- **Agent:** the previous binary is kept as `TempMonitorAgent.exe.old` until the new one has reported
-  once. Rename it back.
+- **Agent:** the previous binary is kept beside it as `FleetHubAgent.exe.old` (`TempMonitorAgent.exe.old`
+  on a PC installed before 2026-10-13) until the new one has reported once. Rename it back.
 - **Hub:** the previous tree is kept as `hub.prev` next to `hub/`. Stop the service, swap the
   directories back, and start it.
 
@@ -73,6 +80,17 @@ wake settings, BIOS WoL), then use **Fix wake settings**.
 ## Linux box: installs fine but takes no commands
 
 It was installed without the enrollment secret. Re-run `install.sh` with `--secret`.
+
+## A recording fails with "the PC did not confirm the recording badge"
+
+The agent is older than 3.44.0 (3.43.0 had a bug that stopped the badge attaching to the input
+desktop on some PCs), or the helper could not reach the lock or logon screen. The reason the PC gave
+is shown after the message and written to the `recording_end` audit entry.
+
+## A rule does nothing on a new hub
+
+*Let rules send commands to PCs* (Settings → Rules) is off by default, and *Let rules run their
+actions* turns every action off. A rule still evaluates and records what it would have done.
 
 ## Android device goes offline after a few hours
 

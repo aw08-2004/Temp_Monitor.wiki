@@ -4,10 +4,11 @@
 
 The sidebar has three sections, each shown only when it has a link you can use:
 
-- **Fleet**: Dashboard, Inventory (Devices), Map, Alerts
-- **Operate**: Remote, Packages, Patches, Fleet tasks, Rules, Device policy
-- **Administration**: Audit log, Sharing, Settings, Provisioning, Permission groups, Invites,
-  Users, Download client
+- **Fleet**: Dashboard, Devices, Map, Reports, Alerts, Assistant
+- **Operate**: Remote, Recordings, Packages, Patches, Events, Fleet tasks, Rules, Watchdogs, Device
+  groups, Device policy
+- **Administration** (folds away): Audit log, Sharing, Settings, Device provisioning, Onboarding,
+  Permission groups, Invite links, Users, Download client
 
 **Ctrl+K** (or the topbar search) finds a device by name, serial, asset tag or OS, or a page by
 name.
@@ -51,16 +52,21 @@ to enable. The extra detail is kept in history.
 
 ## Temperature alerts
 
-A machine is **hot** when its **average** temperature over `hub.high_temp_avg_window_seconds`
-(default 5 minutes) reaches `hub.high_temp_threshold`. Momentary spikes don't alert.
+**A temperature alert is an ordinary rule.** Until hub 1.80.0 the hub judged heat itself with a
+rolling average (`hub.high_temp_threshold`, `hub.high_temp_avg_window_seconds`); both settings are
+gone, because that was a second alerting engine for something the rules engine already says. A hub
+upgraded across that release got a **disabled** rule named *High temperature*, seeded from the old
+values (85 °C and 300 s if unset). **Review it and enable it.** Writing your own is `metric.cpu_temp
+>= 85` held for 300 seconds, aimed at whichever machines you choose. See
+[[Rules and Automation]].
 
-- Evaluated on the hub every ~30 s, whether or not anyone is looking.
-- Shown on the **Alerts** page, not the Dashboard.
-- Alerts **stay until dismissed**. A new hot spell raises a new alert next to the old one.
+- Rules are evaluated on the hub, whether or not anyone is looking.
+- Alerts show on the **Alerts** page, not the Dashboard.
+- Alerts **stay until dismissed**. A new occurrence raises a new alert next to the old one.
 - Alerts are machine-scoped.
 
-Other alert kinds include duplicate machines sharing a serial while both online, `ad_unmatched`
-(see [[Permissions and Access]]), and alerts raised by [[Rules and Automation]].
+Other alert kinds: duplicate machines sharing a serial while both online, `ad_unmatched` (see
+[[Permissions and Access]]), and a watchdog that gave up.
 
 ## Grouped alerts and recommended fixes
 

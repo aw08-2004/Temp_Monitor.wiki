@@ -25,7 +25,10 @@ since the subscription was added.
 ### Targets and actions
 
 Rules target `all`, named `machines`, an `ad_ou`, a custom `field` value, or a device `group`.
-Actions include raising alerts and sending commands with real, validated parameters. Some commands
+Actions: raise an alert, send a command (real, validated parameters), run a saved script, show a
+message on the PC (the answer can lead to further actions), snooze, call a webhook, or send an
+email. A rule can also read a registry value, file version or WMI property through a **probe**
+(script probes are off until allowed). Some commands
 can never come from a rule, including `update_bios`, `wipe_device`, `kill_process` /
 `restart_process`, and the terminal, remote-session, wake and discovery commands
 (`RULE_FORBIDDEN_COMMANDS` in `hub/rules.py`).
@@ -33,11 +36,19 @@ can never come from a rule, including `update_bios`, `wipe_device`, `kill_proces
 **Permissions:** `manage_rules` to write rules. A rule that sends commands also needs
 `issue_commands`. The author's scope is pinned when the rule is saved.
 
+> **Two switches in Settings → Rules decide whether rules act at all.** *Let rules run their
+> actions* is on; *Let rules send commands to PCs* is **off by default**. With the first off, a rule
+> still evaluates and records what it would have done. A rule that does nothing on a fresh hub is
+> usually the second switch. Rules are also clamped to a ceiling of PCs per pass and a minimum gap
+> between commands from one rule.
+
 ## Scripts library
 
-A **Scripts** tab beside Rules stores reusable PowerShell scripts that rule actions (and AI
-suggestions) can reference. A script saved from an AI suggestion is **switched off** until someone
-reads it and enables it.
+A **Scripts** tab beside Rules stores reusable scripts (PowerShell, `cmd`, `bash` or `sh`) that
+rule actions can reference by name. The body is read **when the rule fires**, so editing a script
+changes every rule that uses it, and deleting one a rule references is refused. Writing or reading
+a body needs `issue_commands`. A script saved from an AI suggestion is **switched off** until
+someone reads it and enables it.
 
 ## Device groups
 
@@ -67,11 +78,17 @@ restarts it if it stops, checking every 30 s.
 Off by default (**Settings → AI**). Uses any **OpenAI-compatible chat completions** endpoint,
 including hosted providers, Ollama, vLLM and LM Studio. One provider, one audit trail.
 
-- **Rule drafting:** describe a rule in plain language. The model returns an expression that the
-  normal parser validates, and the hub shows a canonical summary. **Nothing reaches the fleet
-  without an operator committing it.**
-- **Machine panel, fleet query and daily summary:** answers come with the hub's own figures shown
-  underneath, so a wrong claim is easy to spot.
-- Only an **allow-list** of non-identifying text variables is sent. Machine names are withheld unless
-  `ai.send_machine_names` is enabled.
-- **Suggest a fix** on alert bundles. See [[Monitoring and Alerts]].
+- **Suggest a fix** on alert bundles: the figures come from the hub and only the wording from the
+  model. See [[Monitoring and Alerts]]. Only an allow-list of non-identifying text is sent, and
+  machine names are withheld unless `ai.send_machine_names` is enabled.
+- **The assistant** (sidebar → Assistant, switched on separately with *Show the assistant*, off by
+  default) is one conversation, pinnable beside every page. It can read anything you can and act
+  **as you, with exactly your permissions**. Rule drafts and small writes happen at once; anything
+  that changes a machine or access becomes a **card** you must Confirm (cards expire after 10
+  minutes; a wipe also asks for the machine's name). Each conversation has a mode: **Ask** (default),
+  **Auto** (the AI judges each action as routine or critical) or **Bypass**.
+- **The assistant sends real machine names and what it reads to the provider.** Recovery keys, API
+  keys, device tokens, the terminal and recordings are never reachable. Conversations are private to
+  you and deleted after 30 days.
+- With *Let the assistant use the internet* on (off by default) it can look up software and build a
+  package for you (`deploy_packages` needed). It never deploys what it builds.

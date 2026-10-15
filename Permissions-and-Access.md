@@ -31,7 +31,7 @@ Machine scope is one of:
 | `view_audit_log` | Read the audit log (info + notice levels). **Not** machine-scoped |
 | `view_security_audit` | Additionally see security-level audit entries. Does nothing alone |
 | `issue_commands` | Run scripts, restart/shutdown/install, terminal, files. **Code execution as SYSTEM** |
-| `remote_control` | Start a remote view/control session |
+| `remote_control` | Start a remote view/control session, and record one |
 | `deploy_packages` | Schedule software deployments |
 | `manage_backups` | Configure backups and trigger restores (deliberately fleet-wide) |
 | `manage_firmware` | Change BIOS settings and flash firmware |
@@ -40,11 +40,15 @@ Machine scope is one of:
 | `locate_device` | Ask an Android device where it is |
 | `manage_device_policy` | Write app block/allow lists and screen-time schedules |
 | `wipe_device` | Lock and factory-reset a managed device |
-| `manage_rules` | Create and edit rules (commands from rules also need `issue_commands`) |
+| `manage_rules` | Create and edit rules and watchdogs (a rule that sends commands also needs `issue_commands`; the Scripts library needs `issue_commands` alone) |
 | `manage_device_groups` | Create/edit/delete saved device groups |
+| `manage_onboarding` | Create and revoke one-time onboarding codes |
 | `manage_settings` | Hub settings; delete/merge machines, pin sensors, dismiss alerts |
 | `manage_users` | Edit the registered-users directory (profiles, not access) |
 | `manage_permission_groups` | Create and edit groups, so effectively grant anything |
+
+Deleting a device with **Also uninstall the agent** ticked needs `issue_commands` as well: it runs a
+SYSTEM task on the PC.
 
 **Machine routes need both gates**: the capability **and** the machine in the caller's scope.
 Reads are scoped too, so an operator never sees machines outside their scope in lists.
@@ -109,5 +113,7 @@ removed, this trail is the accountability control.
 ## Device tokens
 
 The [[Desktop Client]] pairs via the system browser and receives a bearer **device token** scoped
-to what the operator approved. It is never upgraded to a session cookie, and console administration
-(settings, users, permission groups, firmware) cannot be granted to a device.
+to what the operator approved. It is never upgraded to a session cookie, and `manage_settings`,
+`manage_users`, `manage_permission_groups` and `manage_firmware` cannot be granted to a device.
+The token holds a subset of its owner's capabilities, intersected live on every request, and
+expires after `hub.device_token_lifetime_days` (90) of not being used.

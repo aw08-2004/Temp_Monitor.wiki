@@ -63,8 +63,8 @@ vendor catalog.
   `apt`/`dnf` updates but do not install them.
 - **Approvals are fleet-wide per update.** Auto-approval of security/critical updates is a
   setting, not the default.
-- **Maintenance windows are per group** and carry a reboot policy: `never`, `if_required`
-  (default) or `always`.
+- **Maintenance windows** carry a scope (every PC, or a named list), days, a start time and a
+  duration, and a reboot policy: `never`, `if_required` (default) or `always`.
 - **Success is confirmed by re-reading inventory** after the reboot, never by an exit code. A run
   can stay in `rebooting` for up to a day.
 - **Emergency push** ignores every window.
@@ -75,10 +75,15 @@ vendor catalog.
 
 The machine page's **Firmware** tab, plus fleet-wide actions under **Fleet tasks**.
 
-- There is no cross-vendor BIOS API. The agent uses **Dell, HP and Lenovo** WMI interfaces with
-  vendor tools as a fallback.
+- There is no cross-vendor BIOS API. The agent uses the **Dell, HP and Lenovo** WMI interfaces
+  that ship on a stock vendor image, with **no vendor CLI** to install first (a Dell tries the
+  stock-image provider, then Dell Command | Monitor).
 - Hardware without a manageable BIOS (whitebox, VM) reports **unsupported**, which is shown
   separately from **failed**.
-- **Reading** settings is `view`. **Changing settings and flashing firmware** need
-  `manage_firmware`. A failed flash can brick a machine, so it is its own capability.
+- **Reading** settings is `view`; forcing a re-read is `issue_commands`. **Changing settings and
+  flashing firmware** need `manage_firmware`. A failed flash can brick a machine, so it is its own
+  capability.
+- A change is confirmed by **re-reading the attribute** (*applied*, or *pending a restart*). A flash
+  is confirmed by the BIOS version the machine reports after its restart, and the agent suspends
+  BitLocker for it and records that.
 - Wake-on-LAN usually needs a BIOS setting first. See [[Wake-on-LAN]].

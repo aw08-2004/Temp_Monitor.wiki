@@ -19,6 +19,11 @@ signed self-update from release 0.3.0 onwards.
 Not yet: installing patches, ending/restarting processes, an interactive PTY terminal, GPU/fan
 sensors, remote control.
 
+**`main` is ahead of 0.3.0 and none of it is released.** The agent signs its telemetry and
+removes itself when its device is deleted from the hub; both ship as 0.4.0. Until then a Linux box
+still enrols with `--secret`, deleting its device leaves the agent running, and *Only accept
+telemetry from enrolled agents* must stay off while any Linux box reports unsigned.
+
 ## Install
 
 ```bash

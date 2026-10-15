@@ -53,6 +53,38 @@ many ICE servers a session currently gets. `0` means TURN is not configured. You
 secret there, but **you must also update the relay's copy** (`/etc/turnserver.conf` in the WSL
 distro, then `systemctl restart coturn`).
 
+## When WebRTC cannot connect: the hub relay
+
+If the connection fails, or has not formed twenty seconds after the agent's offer, the viewer asks
+the hub to carry the session (hub 1.141.0, agent 3.42.0). The agent POSTs its already-encoded
+frames to the hub over HTTPS and the browser long-polls and decodes them. The pill reads **Live
+(via hub)** and every switch writes a `remote_session_relay` audit row. It is slower and costs hub
+bandwidth, and the hub sees the picture rather than encrypted media. Turn it off under **Settings →
+Remote Control → Fall back to relaying through the hub**. It is not offered for a borrowed machine
+or an agent older than 3.42.0. A dead relay is still worth fixing.
+
+## On a phone
+
+The Remote page works from a phone (hub 1.150.0). **Fullscreen** works on iPhone Safari too (the
+viewer is pinned over the page). Touch drives a **virtual cursor**: one finger moves it, a tap clicks
+where the cursor is, two fingers right-click, hold then drag moves a window; pinch zooms the picture
+and two fingers pan it. Scrolling the remote PC and a phone keyboard are not built, and it has not
+yet been tried on a real iPhone.
+
+## Session recording
+
+The **Record** button in the viewer records the screen (video only, never keystrokes) with
+`remote_control` and only for the operator who opened the session. Needs agent 3.43.0 or later.
+
+- **Never silent.** The PC shows a red **Recording Screen** badge for the whole recording, including
+  on the lock and logon screens, and the hub stores no video until the agent confirms the badge is up.
+- A **reason is required** and is audited. Recordings last **ten minutes**, with a countdown and
+  **Extend 10 minutes** in the last minute.
+- A user switch, sign-in or sign-out starts the **next part** by itself (hub 1.149.0).
+- Recordings live under `<hub install>\data\<your email>\recordings\` (override with
+  `HUB_RECORDINGS_DIR`), are kept until the owner deletes them, and can be shared with permission
+  groups and named people from the **Recordings** page. Watching is audited too.
+
 ## Debugging a session that won't connect
 
 - Read `C:\ProgramData\FleetHub\Agent\remote-helper.log` together with coturn's log.
@@ -61,7 +93,9 @@ distro, then `systemctl restart coturn`).
   authenticated.
 - Test from a genuinely different network. A LAN test succeeds without TURN and proves nothing.
 - Self-tests on the machine itself, no browser needed:
-  - `TempMonitorAgent.exe --desktop-probe [seconds]` shows which input desktop is active and
+  - `FleetHubAgent.exe --desktop-probe [seconds]` shows which input desktop is active and
     whether the agent can attach to it
-  - `TempMonitorAgent.exe --remote-capture-test out.h264 10 [monitor] [fps] [kbps] [encoder]`
+  - `FleetHubAgent.exe --remote-capture-test out.h264 10 [monitor] [fps] [kbps] [encoder]`
     writes a playable clip straight from capture + encode
+  - `FleetHubAgent.exe --recording-badge-test 30` shows the recording badge for 30 seconds
+  - (`TempMonitorAgent.exe` on a PC that has not been re-installed since 2026-10-13)

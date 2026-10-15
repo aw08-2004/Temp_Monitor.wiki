@@ -7,7 +7,8 @@ Android and iOS are planned as additions.
 Wake-on-LAN, and saved commands as quick actions. Console administration (settings, users,
 permission groups, firmware) stays in the browser and **cannot** be granted to a device.
 
-> Status: the client has not yet been tested against a live hub (roadmap #11).
+> Status: **1.0.0** is the stable release and **1.1.0** (one instance per logon session) is on the
+> beta channel. The client has not yet been tested against a live hub (roadmap #11).
 
 ## How it talks to the hub
 

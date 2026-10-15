@@ -46,10 +46,11 @@ allowed local admins). Needs **agent 3.39.0+**. Nothing here changes a machine.
 
 ## BitLocker key escrow
 
-Agents escrow BitLocker recovery passwords to the hub. Encryption **status** is visible with `view`.
-**Reading a recovery password** needs `read_recovery_keys`, and every read is audited. Passwords are
-kept in a sidecar file encrypted under the backup master key, never in the database, so they are
-never included in hub database backups.
+Agents escrow BitLocker recovery passwords to the hub (agent 3.37.0+; needs `BACKUP_MASTER_KEY`).
+Encryption **status** is visible with `view`. **Reading a recovery password** needs
+`read_recovery_keys`, and every read is audited at security level. Passwords are kept in a sidecar
+file encrypted under the backup master key, never in the database, so they are never included in hub
+database backups. A key is never deleted because a machine stopped reporting it.
 
 ## Event logs
 
@@ -73,7 +74,10 @@ The **Subnet discovery** card on a machine's Network tab: what else is on that m
 - You can only pick a subnet the machine already reported being on, so it cannot be aimed at other
   networks. On demand only.
 - Results are classified as **This PC**, **Managed** (MAC known to the hub) or **Not managed**.
-  Classification happens at read time, so it stays current as machines enroll.
+  Classification happens at read time, so it stays current as machines enroll. Under each MAC the
+  card names the **maker of the network card** from an IEEE registry snapshot committed with the
+  hub (`python tools/refresh_oui.py` rebuilds it); a device-chosen address is labelled **Private
+  address** instead.
 - Discovered devices are never enrolled, alerted on, or sent commands.
 - Reading needs `view`. Running a sweep needs `issue_commands`. Every sweep is audited.
 

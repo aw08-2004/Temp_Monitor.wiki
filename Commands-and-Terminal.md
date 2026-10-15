@@ -12,12 +12,14 @@ no second signature. `run_script` runs arbitrary PowerShell **as SYSTEM**.
 > in scope.
 
 Windows command types include: `restart`, `shutdown`, `rename`, `gpupdate`, `install_app`,
-`run_script`, `deploy_package`, the `shell_*` terminal types, `backup_files`, `restore_files`,
-remote-session types, `kill_process` and `restart_process`, `wake_machine`, `network_sweep` and
-others. **Favorites** are saved scripts reusable across machines.
+`run_script`, `show_message`, `deploy_package`, `install_patches`, the `shell_*` terminal types,
+`backup_files`, `restore_files`, remote-session types, `kill_process` and `restart_process`, the
+file commands, `scan_disk_usage`, the BIOS commands, `wake_machine` and `network_sweep`.
+**Favorites** are saved scripts reusable across machines.
 
-**CSRF protection is load-bearing:** console endpoints only accept `application/json` bodies,
-which a cross-site form cannot produce. The session cookie is `SameSite=Lax` + `Secure`.
+**CSRF protection is load-bearing:** every cookie-authenticated POST, PUT, PATCH and DELETE must
+carry the session's `X-CSRF-Token` (the console adds it itself), and POST bodies must also be
+`application/json`. The session cookie is `SameSite=Lax` + `Secure`. See [[Security Model]].
 
 ## Terminal tab (interactive console)
 
@@ -60,8 +62,28 @@ Right-click for **End task** or **Restart**.
 ## Files tab (remote file explorer)
 
 Browse volumes and folders, and **Open**, **Download**, **Upload**, **Copy**, **Cut/Paste**,
-**Rename**, **New folder**, **Delete**. Gated on `issue_commands`, not `view`, because folder
-listings reveal the names of people's documents.
+**Rename**, **New folder**, **Delete** from the right-click menu. Gated on `issue_commands`, not
+`view`, because folder listings reveal the names of people's documents. Transfers go through a spool
+on the hub (2 GB cap, one hour), Delete is permanent, and *Open* previews only an allowlist of file
+types (never `html` or `svg`). Needs agent 3.33.0 (Open on the machine: 3.34.0).
+
+### Disk usage
+
+With agent 3.40.0 or later, each fixed NTFS volume's Master File Table is read once a day (the way
+WizTree does it, not by walking folders), and the Files tab shows:
+
+- a **size** for every folder, sortable;
+- **Full in about N days** on a filling drive (amber under a month, red under a week). This works on
+  every Windows agent, because the hub also records a point per volume per day from the disk sensors;
+- a **History** panel: used space per day with a projected full date, **What changed** between two
+  scans (the deepest folders that explain it, files that grew, new files over 100 MB), the size
+  history of any folder or file, and a **Compare with** a past day;
+- **Scan now**, instead of waiting for tomorrow.
+
+Everything needs `issue_commands` plus scope, because folder names are the names of people's
+documents. The hub keeps every folder and file at full depth in one SQLite file per PC and drive
+under `logs/disk_history/` (roughly 150-300 MB per drive in the first year): daily for
+`data.disk_usage_daily_days` (90), weekly after that until `data.disk_usage_keep_days` (365).
 
 ## Command endpoints
 

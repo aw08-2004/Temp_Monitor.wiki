@@ -11,6 +11,8 @@
 | `app/` | Flutter client |
 | `tests/` | Hub Python test suite |
 | `turn/` | coturn relay configs |
+| `deploy/docker/` | Compose file and the hub's release notes (`release-notes/`) |
+| `agent*/release-notes/` | One release-please-style note per agent release |
 | `tools/build_css.ps1` | Tailwind standalone CLI build |
 | `install.ps1` | Unified installer |
 
@@ -33,6 +35,8 @@ state. Running everything with plain `pytest tests/` in one process becomes flak
 ```bash
 dotnet test agent/TempMonitorAgent.slnx
 dotnet build agent/TempMonitorAgent.slnx -p:EnableWindowsTargeting=true   # compile-check from Linux
+dotnet test agent-linux/FleetHubAgent.slnx
+dotnet test agent-android/FleetHubAgent.Android.slnx                       # the Core tests; the app project needs the android workload
 ```
 
 > **No CI runs these tests.** Only CodeQL and an automated PR review run. If you didn't run the

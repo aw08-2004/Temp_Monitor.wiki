@@ -12,7 +12,9 @@ numbers, so **a version mistake either reaches real machines or silently reaches
 | Client | `app/lib/version.dart` **and** `app/pubspec.yaml` | `updater.dart`, against the signed client manifest |
 
 The three agent lines are **not comparable** with each other. The hub tells them apart by the
-`platform` each machine reports.
+`platform` each machine reports. The Linux and Android lines are free to number themselves, but
+**must stay below 3.0.0**: the console's `MIN_*_AGENT` gates compare versions numerically, and both
+`release.ps1` scripts refuse 3.x.
 
 ## Format rules
 
@@ -31,8 +33,10 @@ The three agent lines are **not comparable** with each other. The hub tells them
   Windows agent, MAJOR also names the train: `2.x` was the Python companion, `3.x` is the C# agent.
 - **MINOR**: a new capability or user-visible behaviour change, including removing UI. **For the
   agent this has teeth:** the hub hardcodes the minor a feature arrived in
-  (`MIN_PTY_AGENT = '3.15.0'`, `MIN_PROCESS_AGENT = '3.24.0'`, …). Those constants are a
-  compatibility API, so anything the hub might gate on needs a minor bump.
+  (`MIN_PTY_AGENT = '3.15.0'`, `MIN_PROCESS_AGENT = '3.24.0'`, `MIN_FILES_AGENT`,
+  `MIN_DISKUSAGE_AGENT`, …). Those constants are a compatibility API, so anything the hub might gate
+  on needs a minor bump. Features whose hub half can tell by itself that an agent has not answered
+  (a state row that does not exist yet) need no constant.
 - **PATCH**: everything else, including fixes, polish and (hub only) a bump just to trigger a deploy.
 
 ## When to bump
@@ -44,11 +48,17 @@ The three agent lines are **not comparable** with each other. The hub tells them
 - **Agents and client: only when cutting a release**, using the scripts:
 
   ```
-  agent/release.ps1 -Version 3.40.0
+  agent/release.ps1 -Version <next>       # agent-linux/ and agent-android/ have their own
   python release_client.py --set-version 1.2.0
   ```
 
-  Unreleased source on `main` keeps the old number.
+  Unreleased source on `main` keeps the old number. The repository's `ROADMAP.MD` lists, under
+  *Owed locally*, what is merged and not yet in a release.
+- **Release notes:** one file per release, in the release-please layout, beside each agent
+  (`agent/release-notes/`, `agent-linux/release-notes/`, `agent-android/release-notes/`) and for every
+  published hub image in `deploy/docker/release-notes/`.
+- **A container hub's version is its image tag** (`ghcr.io/aw08-2004/temp_monitor-hub:X.Y.Z`); the
+  workflow refuses a tag that already exists.
 
 ## Deploy order
 

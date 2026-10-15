@@ -52,6 +52,9 @@ Also on the Device policy page, under **Schedules**:
 
 ## Locate
 
+> Locating only works with Android agent 0.3.0 or later (not yet released). Earlier agents never ask
+> for the location permission, so a locate on them always answers that it has not been granted.
+
 On demand only, with no background tracking. Needs its own capability, **`locate_device`**, separate
 from `issue_commands` so that being able to reboot a PC doesn't mean being able to find an employee.
 
@@ -78,4 +81,6 @@ from `issue_commands` so that being able to reboot a PC doesn't mean being able 
 ## Messages
 
 `show_message` puts a notice in front of whoever has the device and reports which button they
-pressed, so a rule can act on the answer.
+pressed, so a rule can act on the answer. On a phone it is a heads-up notification with up to three
+buttons (swiping it away reports *dismissed*; a message with no timeout waits an hour), and it needs
+agent 0.3.0 or later. Earlier agents answer "not implemented".
